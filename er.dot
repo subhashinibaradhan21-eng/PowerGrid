@@ -1,0 +1,42 @@
+digraph ER {
+  graph [rankdir=TB, nodesep=0.25, ranksep=0.35, bgcolor="white", pad=0.15, splines=true];
+  node  [shape=plain, fontname="Carlito", fontsize=11];
+  edge  [color="#5B6770", arrowtail=tee, arrowhead=crow, dir=both, penwidth=1.2, arrowsize=0.8];
+
+  area [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>area</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> area_id</td></tr><tr><td align="left">area_name, zone_type</td></tr></table>>];
+  tariff [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>tariff</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> tariff_id</td></tr><tr><td align="left">category, fixed_charge</td></tr></table>>];
+  tariff_slab [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>tariff_slab</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> slab_id</td></tr><tr><td align="left"><b>FK</b> tariff_id</td></tr>
+    <tr><td align="left">from_units, to_units, rate</td></tr></table>>];
+  consumer [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>consumer</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> consumer_id</td></tr><tr><td align="left"><b>FK</b> area_id</td></tr>
+    <tr><td align="left">name, phone, email, address</td></tr></table>>];
+  service_connection [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>service_connection</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> connection_id</td></tr><tr><td align="left"><b>FK</b> consumer_id, tariff_id</td></tr>
+    <tr><td align="left">connected_on, status</td></tr></table>>];
+  meter [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>meter</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> meter_id</td></tr><tr><td align="left"><b>FK</b> connection_id (unique)</td></tr>
+    <tr><td align="left">serial_no, meter_type</td></tr></table>>];
+  monthly_usage [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#1DB954">
+    <tr><td bgcolor="#1DB954"><font color="white"><b>monthly_usage</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> meter_id + usage_month</td></tr><tr><td align="left">units_kwh</td></tr></table>>];
+  bill [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>bill</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> bill_id</td></tr><tr><td align="left"><b>FK</b> connection_id</td></tr>
+    <tr><td align="left">bill_month, units, amount, status</td></tr></table>>];
+  payment [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" color="#0063AF">
+    <tr><td bgcolor="#0063AF"><font color="white"><b>payment</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> payment_id</td></tr><tr><td align="left"><b>FK</b> bill_id</td></tr>
+    <tr><td align="left">paid_on, amount_paid, mode</td></tr></table>>];
+
+  area -> consumer; consumer -> service_connection; tariff -> service_connection; tariff -> tariff_slab;
+  service_connection -> meter [arrowhead=tee]; meter -> monthly_usage; service_connection -> bill; bill -> payment;
+}
